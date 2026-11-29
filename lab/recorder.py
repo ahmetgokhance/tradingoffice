@@ -48,6 +48,8 @@ class Sink:
         self.f = None
         self.hour = None
         self.n = 0
+        self.last_flush = time.time()
+        self.flush_s = 5.0
         self.listeners: list = []   # callables(rec) - used by the desktop app's live engine
 
     def write(self, rec: dict) -> None:
@@ -59,6 +61,9 @@ class Sink:
             self.f = gzip.open(self.dir / f"{self.run_id}_{h}.jsonl.gz", "at", compresslevel=6)
         self.f.write(json.dumps(rec, separators=(",", ":")) + "\n")
         self.n += 1
+        if time.time() - self.last_flush > self.flush_s:
+            self.f.flush()   # gzip sync flush: data so far is readable even if the process is killed
+            self.last_flush = time.time()
         for fn in self.listeners:
             try:
                 fn(rec)
@@ -99,6 +104,7 @@ class Recorder:
         tm = self.track_ms
         self.poll_offsets = sorted({int(min(tm, x)) for x in (5 * 60_000, 15 * 60_000, tm)})
         self.gheap: list = []
+        self.gpolls: dict[str, int] = {}
         self.stop = asyncio.Event()
 
     # ------------------------------------------------------------------ ws
@@ -250,8 +256,44 @@ class Recorder:
                 self.stats["trade"] += 1
             self.enrich_done += 1
 
+    def resume(self, recs) -> int:
+        """Continue after a restart: re-track tokens from recent raw records whose polls
+        were not finished, and schedule the remaining polls (overdue ones run right away)."""
+        from collections import defaultdict
+        creates, polls, done = {}, defaultdict(int), set()
+        for r in recs:
+            k, m = r.get("_k"), r.get("mint")
+            if not m:
+                continue
+            if k == "create":
+                creates.setdefault(m, r)
+            elif k == "gpoll":
+                polls[m] += 1
+                if r.get("final"):
+                    done.add(m)
+            elif k == "t0":
+                done.add(m)
+        now, n = now_ms(), 0
+        last = len(self.poll_offsets) - 1
+        for m, r in creates.items():
+            t = int(r["_t"])
+            if m in done or m in self.tracked or now - t > self.track_ms + 20 * 60_000:
+                continue
+            self.tracked[m] = t
+            self.all_mints.append(m)
+            key = r.get("bondingCurveKey")
+            if self.mode == "gecko" and key:
+                self.gpolls[m] = polls[m]
+                for i, off in enumerate(self.poll_offsets):
+                    if i >= polls[m]:
+                        heapq.heappush(self.gheap, (max(t + off, now), i == last, m, key))
+            elif self.mode == "rpc" and key:
+                self.enrich_q.put_nowait((t + self.track_ms, m, key, r.get("signature")))
+            n += 1
+        return n
+
     async def gecko_worker(self, gk: Gecko, hard_deadline: float) -> None:
-        polls: dict[str, int] = {}
+        polls = self.gpolls
         while True:
             if time.time() > hard_deadline:
                 break

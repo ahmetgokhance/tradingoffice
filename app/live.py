@@ -22,6 +22,8 @@ from lab import curve
 from lab.agents import DecisionAgent, ExitAgent, RiskAgent, default_agents
 from lab.dataset import Token, _from_gecko, features_at
 
+from .store import dumps
+
 
 def now_ms() -> int:
     return int(time.time() * 1000)
@@ -49,6 +51,9 @@ class LiveEngine:
         self.smart: set[str] = set()
         self.bots: set[str] = set()
         self.closing: deque = deque()
+        self.rolled_t0 = 0          # tokens launched at/before this were already rolled into history
+        self.replaying = False
+        self.launch_hist: deque = deque()   # launch times, last 24 h (UI chart)
         self.set_rules(rules or [])
         self.counts = {"tokens": 0, "trades": 0, "decisions": 0, "buys": 0, "closed": 0}
 
@@ -101,6 +106,8 @@ class LiveEngine:
         m = r["mint"]
         if m in self.tokens:
             return
+        if self.replaying and int(r["_t"]) <= self.rolled_t0 and m not in self.positions:
+            return
         t = Token(mint=m, t0=int(r["_t"]), creator=r.get("traderPublicKey") or "", name=str(r.get("name") or ""),
                   symbol=str(r.get("symbol") or ""), dev_sol=float(r.get("solAmount") or 0),
                   dev_tok=float(r.get("initialBuy") or 0), v_sol0=float(r.get("vSolInBondingCurve") or 30),
@@ -109,7 +116,9 @@ class LiveEngine:
         self.tokens[m] = t
         self.create_sig[m] = r.get("signature") or ""
         self.launch_times.append(t.t0)
-        self.closing.append(m)
+        self.launch_hist.append(t.t0)
+        if t.t0 > self.rolled_t0:
+            self.closing.append(m)
         self.recent.appendleft(m)
         self.counts["tokens"] += 1
 
@@ -143,6 +152,8 @@ class LiveEngine:
 
     def _after_update(self, m: str, t_obs: int) -> None:
         tok = self._sync(m)
+        if self.replaying:      # rebuilding state after a restart: no new decisions or fills
+            return
         # exits first
         if m in self.positions and len(tok.tr):
             last = tok.tr[-1]
@@ -168,13 +179,18 @@ class LiveEngine:
                               for x in d.verdicts],
                  "mcap_sol": round(f["mcap_sol"], 2), "progress": round(f["progress"], 3),
                  "uniq_buyers": f["uniq_buyers"], "top10": round(f["top10_share"], 3)}
+            v = json.loads(dumps(v))   # plain python types (numpy bools break the API)
             self.verdicts[m] = v
             self.store.add_decision(m, tok.symbol, v)
             if d.buy and m not in self.positions and len(self.positions) < int(self.s.get("max_open", 5)):
                 self._open(m, d.size_sol, d.score, t_obs)
 
     def _state(self, m: str):
-        t = self.tokens[m]
+        t = self.tokens.get(m)
+        if t is None:  # position restored after a restart but its token data is gone
+            p = self.positions.get(m) or {}
+            vt = curve.INITIAL_VIRTUAL_TOKENS
+            return p.get("entry_price", 30 / vt) * vt, vt
         if len(t.tr):
             return t.tr[-1, 4], t.tr[-1, 5]
         return t.v_sol0, t.v_tok0
@@ -227,6 +243,7 @@ class LiveEngine:
                 break
             m = self.closing.popleft()
             tok = self._sync(m)
+            self.rolled_t0 = max(self.rolled_t0, tok.t0)
             win = tok.migrated_t is not None or (len(tok.tr) and curve.progress(tok.tr[:, 5].min()) >= 0.5)
             self.creator_launches[tok.creator] += 1
             if win:
@@ -247,7 +264,81 @@ class LiveEngine:
                 self.tokens.pop(m, None)
                 self.verdicts.pop(m, None)
 
+    # ----------------------------------------------------------- persistence
+    def state_dict(self) -> dict:
+        return {"v": 1, "saved_ms": now_ms(), "rolled_t0": self.rolled_t0,
+                "creator_launches": dict(self.creator_launches), "creator_winners": dict(self.creator_winners),
+                "wallet_wins": dict(self.wallet_wins), "wallet_tokens": dict(self.wallet_tokens),
+                "smart": sorted(self.smart), "bots": sorted(self.bots),
+                "launch_hist": list(self.launch_hist)}
+
+    def load_state(self, d: dict) -> None:
+        if not d:
+            return
+        self.rolled_t0 = int(d.get("rolled_t0", 0))
+        for k in ("creator_launches", "creator_winners", "wallet_wins", "wallet_tokens"):
+            getattr(self, k).update(d.get(k) or {})
+        self.smart, self.bots = set(d.get("smart") or []), set(d.get("bots") or [])
+        cut = now_ms() - 86_400_000
+        self.launch_hist = deque(x for x in d.get("launch_hist") or [] if x > cut)
+
+    def replay(self, recs, decided: dict) -> int:
+        """Rebuild live tokens from recent raw records after a restart. `decided` maps
+        mint -> stored verdict, so tokens already judged are not judged again."""
+        self.replaying = True
+        hist = list(self.launch_hist)
+        try:
+            for r in recs:
+                self.on_record(r)
+        finally:
+            self.replaying = False
+        self.launch_hist = deque(sorted(set(hist) | set(self.launch_hist)))
+        for m, v in decided.items():
+            if m in self.tokens:
+                self.decided.add(m)
+                self.verdicts[m] = v
+        return len(self.tokens)
+
     # ----------------------------------------------------------- views
+    def token_detail(self, m: str) -> dict | None:
+        t = self.tokens.get(m)
+        if not t:
+            return None
+        tr = np.asarray(self.rows.get(m, []), float).reshape(-1, 7)
+        series = [[int(t.t0), round(curve.mcap_sol(t.v_sol0, t.v_tok0), 2)]]
+        series += [[int(r[0]), round(curve.mcap_sol(r[4], r[5]), 2)] for r in tr]
+        who = self.who.get(m, [])
+        tape = [{"t": int(r[0]), "buy": bool(r[1]), "sol": round(r[2], 4), "mcap": round(curve.mcap_sol(r[4], r[5]), 1),
+                 "w": (who[i][:4] + "…" + who[i][-4:]) if i < len(who) and who[i] else "",
+                 "dev": i < len(who) and who[i] == t.creator, "smart": i < len(who) and who[i] in self.smart,
+                 "bot": i < len(who) and who[i] in self.bots}
+                for i, r in list(enumerate(tr))[-60:]][::-1]
+        buys = tr[tr[:, 1] == 1] if len(tr) else tr
+        sells = tr[tr[:, 1] == 0] if len(tr) else tr
+        meta = t.meta or {}
+        vs, vt = self._state(m)
+        return {"mint": m, "symbol": t.symbol, "name": t.name, "creator": t.creator, "t0": t.t0,
+                "age_s": round((now_ms() - t.t0) / 1000), "mcap_sol": round(curve.mcap_sol(vs, vt), 2),
+                "progress": round(curve.progress(vt), 4), "migrated": t.migrated_t is not None,
+                "dev_sol": round(t.dev_sol, 3), "series": series, "tape": tape,
+                "n_buys": int(len(buys)), "n_sells": int(len(sells)),
+                "buy_sol": round(float(buys[:, 2].sum()) if len(buys) else 0, 3),
+                "sell_sol": round(float(sells[:, 2].sum()) if len(sells) else 0, 3),
+                "uniq": len(set(who)), "verdict": self.verdicts.get(m),
+                "socials": {k: meta.get(k) for k in ("twitter", "telegram", "website") if meta.get(k)},
+                "position": next((p for p in self.snapshot_positions() if p["mint"] == m), None)}
+
+    def launches_per_min(self, minutes: int = 120) -> list:
+        now = now_ms()
+        while self.launch_hist and self.launch_hist[0] < now - 86_400_000:
+            self.launch_hist.popleft()
+        b = [0] * minutes
+        for x in self.launch_hist:
+            i = (now - x) // 60_000
+            if i < minutes:
+                b[minutes - 1 - i] += 1
+        return b
+
     def snapshot_tokens(self, limit: int = 60) -> list[dict]:
         out = []
         for m in list(self.recent)[:limit]:

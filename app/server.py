@@ -9,6 +9,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .services import Services
 from .store import DEFAULTS, save_settings
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Trade Office Lab", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 
 
 @app.get("/")
@@ -43,6 +45,12 @@ def status():
 @app.get("/api/tokens")
 def tokens(limit: int = 60):
     return svc.engine.snapshot_tokens(limit)
+
+
+@app.get("/api/token/{mint}")
+def token(mint: str):
+    d = svc.engine.token_detail(mint)
+    return d if d else JSONResponse({"error": "not found"}, status_code=404)
 
 
 @app.get("/api/positions")

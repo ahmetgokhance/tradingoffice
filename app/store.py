@@ -92,6 +92,16 @@ class Store:
         rows = self._x("SELECT mint,symbol,body FROM decisions ORDER BY t DESC LIMIT ?", (limit,)).fetchall()
         return [{"mint": m, "symbol": s, **json.loads(b)} for m, s, b in rows]
 
+    def decisions_since(self, t_ms):
+        rows = self._x("SELECT mint,body FROM decisions WHERE t>=?", (int(t_ms),)).fetchall()
+        return {m: json.loads(b) for m, b in rows}
+
+    def totals(self, since_ms=0):
+        d = self._x("SELECT COUNT(*), COALESCE(SUM(buy),0) FROM decisions WHERE t>=?", (since_ms,)).fetchone()
+        c = self._x("SELECT COUNT(*), COALESCE(SUM(pnl_sol),0), COALESCE(SUM(pnl_sol>0),0) FROM positions "
+                    "WHERE closed_ms IS NOT NULL AND closed_ms>=?", (since_ms,)).fetchone()
+        return {"decisions": d[0], "buys": d[1], "closed": c[0], "pnl_sol": round(c[1], 5), "wins": c[2]}
+
     def open_position(self, p):
         self._x("INSERT OR REPLACE INTO positions VALUES(?,?,?,?,?,?,?,?)",
                 (p["mint"], p["symbol"], p["opened_ms"], None, p["size_sol"], None, None, dumps(p)))

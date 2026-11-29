@@ -145,12 +145,28 @@ def run_gui(hidden: bool) -> None:
 
     webview.start(private_mode=False, storage_path=str(Path(os.environ.get("LOCALAPPDATA", Path.home())) /
                                                        "TradeOfficeLab" / "webview"))
+    _flush()
     if tray is not None:
         try:
             tray.stop()
         except Exception:  # noqa: BLE001
             pass
     os._exit(0)
+
+
+def _flush() -> None:
+    """Close data files and save state before the process exits."""
+    import asyncio
+    from . import server
+    svc = server.svc
+    if svc is None or svc.loop is None:
+        return
+    async def _do():
+        svc.shutdown()   # runs on the server's event loop, so no write can race the close
+    try:
+        asyncio.run_coroutine_threadsafe(_do(), svc.loop).result(timeout=20)
+    except Exception as e:  # noqa: BLE001
+        print("flush failed:", repr(e))
 
 
 def selftest() -> int:

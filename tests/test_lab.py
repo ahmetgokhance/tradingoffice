@@ -71,3 +71,47 @@ def test_generic_pools_pipeline():
     df, rules = build(pools, decision_secs=(60,))
     assert len(df) == 1 and df["dex_letsbonk-fun"].iloc[0] == 1.0
     assert np.isfinite(df[[c for c in df.columns if c.startswith("r_")]].to_numpy()).all()
+
+
+def test_resume_after_restart(tmp_path, monkeypatch):
+    """Closing and reopening the app continues where it left off."""
+    import time as _t
+    from app.live import LiveEngine
+    from app.store import Store, DEFAULTS
+    from lab.dataset import iter_raw
+    from lab.recorder import Recorder
+    from lab.synthetic import generate
+    p = generate(tmp_path / "s.jsonl.gz", n_tokens=120, minutes_apart=0.2)
+    recs = sorted(iter_raw([str(p)]), key=lambda r: r["_t"])
+    shift = int(_t.time() * 1000) - recs[-1]["_t"]
+    for r in recs:
+        r["_t"] += shift
+    half = len(recs) // 2
+    s = dict(DEFAULTS, require_strategy=False, threshold=0.0)
+    st = Store(tmp_path / "a.sqlite")
+    e1 = LiveEngine(st, s)
+    for r in recs[:half]:
+        e1.on_record(r)
+    n_dec = len(st.decisions(10_000))
+    assert n_dec > 0
+    state = e1.state_dict()
+    # "restart": new engine from saved state + replay of what was on disk
+    e2 = LiveEngine(st, s)
+    e2.load_state(state)
+    e2.replay(recs[:half], st.decisions_since(0) and {d["mint"]: d for d in st.decisions(10_000)})
+    assert len(st.decisions(10_000)) == n_dec            # nothing judged twice
+    assert set(e1.tokens) == set(e2.tokens)
+    assert e2.decided >= {m for m in e1.decided if m in e2.tokens}
+    for r in recs[half:]:
+        e2.on_record(r)
+    assert len(st.decisions(10_000)) > n_dec             # and it keeps going
+    # recorder re-schedules unfinished polls
+    now = int(_t.time() * 1000)
+    rr = [{"_t": now - 6 * 60_000, "_k": "create", "mint": "A", "bondingCurveKey": "KA"},
+          {"_t": now - 60_000, "_k": "gpoll", "mint": "A", "final": False},
+          {"_t": now - 31 * 60_000, "_k": "create", "mint": "B", "bondingCurveKey": "KB"},
+          {"_t": now - 1_000, "_k": "gpoll", "mint": "B", "final": True}]
+    monkeypatch.delenv("PUMPPORTAL_API_KEY", raising=False)
+    monkeypatch.delenv("SOLANA_RPC", raising=False)
+    rec = Recorder(tmp_path / "raw", 1)
+    assert rec.resume(rr) == 1 and len(rec.gheap) == 2 and rec.gpolls["A"] == 1

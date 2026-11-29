@@ -38,9 +38,41 @@ class PoolRecorder:
         self.max_pools = max_pools
         self.rpm, self.pages = rpm, pages
         self.stats = {"pools": 0, "polls": 0, "trades": 0, "skipped_budget": 0}
+        self.npolls: dict[str, int] = {}
+        self.stop = asyncio.Event()
+
+    def resume(self, recs) -> int:
+        """Continue after a restart: remember seen pools, reschedule unfinished polls."""
+        from collections import defaultdict
+        pools, polls, done = {}, defaultdict(int), set()
+        for r in recs:
+            k, a = r.get("_k"), r.get("pool")
+            if not a:
+                continue
+            if k == "pool":
+                pools.setdefault(a, r)
+                self.seen.add(a)
+            elif k == "gpoll":
+                polls[a] += 1
+                if r.get("final"):
+                    done.add(a)
+            elif k == "t0":
+                done.add(a)
+        now, n, last = now_ms(), 0, len(self.offsets) - 1
+        for a, r in pools.items():
+            created = r.get("pool_created_at")
+            c_ms = iso_ms(created) if created else int(r["_t"])
+            if a in done or now - c_ms > self.track_ms + 20 * 60_000:
+                continue
+            self.npolls[a] = polls[a]
+            for i, off in enumerate(self.offsets):
+                if i >= polls[a]:
+                    heapq.heappush(self.heap, (max(c_ms + off, now), i == last, a, r.get("mint", "")))
+            n += 1
+        return n
 
     async def discover(self, gk: Gecko) -> None:
-        while time.time() < self.deadline:
+        while time.time() < self.deadline and not self.stop.is_set():
             for page in range(1, self.pages + 1):
                 j = await gk.get("/new_pools", {"page": page, "include": "base_token,dex"})
                 if not j:
@@ -73,11 +105,14 @@ class PoolRecorder:
                         continue
                     for i, off in enumerate(self.offsets):
                         heapq.heappush(self.heap, (c_ms + off, i == len(self.offsets) - 1, addr, base))
-            await asyncio.sleep(30)
+            try:
+                await asyncio.wait_for(self.stop.wait(), 30)
+            except asyncio.TimeoutError:
+                pass
 
     async def poller(self, gk: Gecko, hard: float) -> None:
-        polls: dict[str, int] = {}
-        while time.time() < hard:
+        polls = self.npolls
+        while time.time() < hard and not self.stop.is_set():
             if not self.heap:
                 if time.time() > self.deadline:
                     break

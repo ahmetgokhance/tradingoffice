@@ -2,151 +2,408 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trade Office Lab</title>
+<link rel="icon" href="/static/icon.png">
 <style>
-:root{--bg:#0b0e14;--panel:#121722;--panel2:#171d2b;--line:#232b3d;--txt:#e7eaf1;--mut:#8a93a6;--acc:#5b9dff;--pos:#2fd47a;--neg:#ff5d6c;--warn:#f2b84b;--r:10px}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-a{color:var(--acc)}
-header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:#0d111a;position:sticky;top:0;z-index:5}
-.logo{font-weight:700;letter-spacing:.3px;font-size:16px}.logo span{color:var(--acc)}
-.paper{margin-left:auto;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid #4a3d16;background:#1f1a0b;color:var(--warn)}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--mut);margin-right:6px}.dot.ok{background:var(--pos);box-shadow:0 0 0 3px rgba(47,212,122,.15)}.dot.bad{background:var(--neg)}
-nav{display:flex;gap:4px;padding:10px 20px;border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{background:none;border:1px solid transparent;color:var(--mut);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap}
-nav button.on{color:var(--txt);background:var(--panel2);border-color:var(--line)}
-main{padding:18px 20px;max-width:1400px;margin:0 auto}
-.grid{display:grid;gap:14px}.k4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.k2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.card h3{margin:0 0 10px;font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-.kpi .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}.kpi .s{color:var(--mut);font-size:12px;margin-top:2px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
-th{color:var(--mut);font-weight:600;font-size:12px}tr.click{cursor:pointer}tr.click:hover{background:var(--panel2)}
-.b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:600}
-.b.buy{background:rgba(47,212,122,.15);color:var(--pos)}.b.no{background:rgba(138,147,166,.15);color:var(--mut)}.b.veto{background:rgba(255,93,108,.15);color:var(--neg)}.b.wait{background:rgba(91,157,255,.12);color:var(--acc)}
-.pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}
-.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;width:90px}.bar i{display:block;height:100%;background:var(--acc)}
-.scroll{overflow:auto;max-height:560px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-button.p{background:var(--acc);color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600}
-button.p:disabled{opacity:.5}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
-label.f input,label.f select{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:8px 10px;border-radius:8px;font:inherit;min-width:180px}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.drawer{position:fixed;right:0;top:0;bottom:0;width:min(520px,100%);background:var(--panel);border-left:1px solid var(--line);padding:18px;overflow:auto;transform:translateX(100%);transition:.2s;z-index:10}
-.drawer.on{transform:none}.close{float:right;background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer}
-.agent{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--panel2)}
-.note{color:var(--mut);font-size:12.5px}
-svg.eq{width:100%;height:120px}
-.hide{display:none}
-code{background:var(--panel2);padding:1px 5px;border-radius:5px}
+:root{
+  --bg:#07090d;--bg2:#0b0e14;--panel:#0f131a;--panel2:#131822;--line:#1b2230;--line2:#252e3f;
+  --tx:#e6ebf2;--tx2:#a7b1c0;--mut:#6b7686;--dim:#434d5c;
+  --up:#16c784;--upbg:rgba(22,199,132,.12);--dn:#ef4f6a;--dnbg:rgba(239,79,106,.12);
+  --warn:#f5a524;--warnbg:rgba(245,165,36,.12);--acc:#5b8cff;--accbg:rgba(91,140,255,.13);--vio:#a78bfa;
+  --r:10px;--mono:"Cascadia Mono","JetBrains Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.45 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:grid;grid-template-columns:76px 1fr;grid-template-rows:54px 1fr;height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#1e2635;border-radius:9px;border:2px solid var(--bg2)}::-webkit-scrollbar-track{background:transparent}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}.warn{color:var(--warn)}
+/* rail */
+#rail{grid-row:1/3;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:4px}
+#rail .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#123326,#0f1a2e);border:1px solid #1f3b31;display:grid;place-items:center;margin-bottom:12px}
+#rail button{all:unset;cursor:pointer;width:62px;padding:9px 0 7px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:10.5px;letter-spacing:.2px;position:relative}
+#rail button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#rail button:hover{color:var(--tx2);background:#111722}
+#rail button.on{color:var(--tx);background:#131b29}
+#rail button.on::before{content:"";position:absolute;left:-7px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--up)}
+#rail .sp{flex:1}
+/* top */
+#top{display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--bg2);min-width:0}
+#top h1{font-size:15px;font-weight:650;margin:0;letter-spacing:.2px;white-space:nowrap}
+#top h1 small{color:var(--mut);font-weight:500;margin-left:8px;font-size:12px}
+.chips{display:flex;gap:8px;overflow:hidden;flex:1;min-width:0}
+.chip{display:flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--tx2);font-size:12px;white-space:nowrap}
+.chip b{color:var(--tx);font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
+.dot.ok{background:var(--up);box-shadow:0 0 0 3px rgba(22,199,132,.18);animation:pulse 2s infinite}
+.dot.bad{background:var(--dn)}.dot.mid{background:var(--warn)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(22,199,132,0)}}
+.paper{padding:6px 11px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:11.5px;letter-spacing:.6px;border:1px solid rgba(245,165,36,.3);white-space:nowrap}
+#clock{color:var(--tx2);font-family:var(--mono);font-size:12.5px}
+/* main */
+main{overflow:hidden;min-width:0;min-height:0;position:relative}
+section{position:absolute;inset:0;overflow:auto;padding:14px 16px 18px;display:none}
+section.on{display:block}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);min-height:44px}
+.ph h2{font-size:12px;font-weight:650;margin:0;text-transform:uppercase;letter-spacing:.9px;color:var(--tx2)}
+.ph .r{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--mut);font-size:12px}
+.pb{padding:12px 14px;min-height:0}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:11px 14px 9px;position:relative;overflow:hidden}
+.kpi .l{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.kpi .v{font-size:22px;font-weight:650;margin-top:3px;font-family:var(--mono);letter-spacing:-.5px}
+.kpi .s{color:var(--mut);font-size:11.5px;margin-top:1px}
+.kpi canvas{position:absolute;right:12px;top:12px;width:84px;height:26px;opacity:.9}
+/* terminal grid */
+#term{display:none;grid-template-columns:minmax(330px,390px) minmax(0,1fr) minmax(290px,330px);gap:12px;height:calc(100% - 96px)}
+section.on #term{display:grid}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--panel);z-index:1;text-align:left;font-weight:600;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid #141a24;white-space:nowrap}
+th.n,td.n{text-align:right}
+tbody tr{cursor:default}
+.feed tbody tr{cursor:pointer}
+.feed tbody tr:hover{background:#121925}
+.feed tbody tr.sel{background:#14203a;box-shadow:inset 3px 0 0 var(--acc)}
+tr.new{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:rgba(91,140,255,.22)}100%{background:transparent}}
+.scroll{overflow:auto;min-height:0;flex:1}
+.sym{font-weight:650}.sym{min-width:0;overflow:hidden}.sym small{display:block;color:var(--mut);font-weight:400;font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.av{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:11px;color:#fff;flex:none}
+.tk{display:flex;align-items:center;gap:9px}
+.bar{height:5px;border-radius:5px;background:#1a2230;overflow:hidden;width:52px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2a7cf6,#16c784);border-radius:5px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.4px}
+.tag.buy{background:var(--upbg);color:var(--up)}.tag.no{background:#1a2130;color:var(--tx2)}.tag.veto{background:var(--dnbg);color:var(--dn)}
+.tag.wait{background:transparent;color:var(--mut);border:1px dashed var(--line2)}.tag.pos{background:var(--accbg);color:var(--acc)}
+.tag.mig{background:rgba(167,139,250,.14);color:var(--vio)}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{all:unset;cursor:pointer;padding:4px 9px;border-radius:6px;font-size:11.5px;color:var(--mut)}
+.seg button.on{background:#182033;color:var(--tx)}
+/* token detail */
+.dh{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dh .av{width:40px;height:40px;font-size:14px;border-radius:11px}
+.dh .t1{font-size:17px;font-weight:700;white-space:nowrap}.dh .t2{color:var(--mut);font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;white-space:nowrap}
+.dh>div:nth-child(2){min-width:0}.dh .big{white-space:nowrap}
+.dh .big{margin-left:auto;text-align:right}
+.dh .big .v{font-size:22px;font-weight:700;font-family:var(--mono)}
+.iconbtn{all:unset;cursor:pointer;color:var(--mut);padding:2px 5px;border-radius:5px;font-size:11px;border:1px solid var(--line)}
+.iconbtn:hover{color:var(--tx);border-color:var(--line2)}
+.links a{color:var(--acc);text-decoration:none;font-size:11.5px;margin-right:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.stats>div{padding:8px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:8px}.stats>div:nth-child(3n){border-right:0}.stats>div:nth-child(n+4){border-bottom:0}
+.stats .l{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats .v{white-space:nowrap}
+.stats .v{font-family:var(--mono);font-size:13.5px;font-weight:600}
+.chartbox{position:relative;flex:1;min-height:220px}
+.chartbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:#0b0f16ee;border:1px solid var(--line2);border-radius:8px;padding:7px 9px;font-size:11.5px;display:none;z-index:3;white-space:nowrap}
+.tape{height:210px;border-top:1px solid var(--line)}
+.wt{font-size:9.5px;padding:1px 5px;border-radius:4px;margin-left:5px;font-weight:700}
+.wt.dev{background:var(--warnbg);color:var(--warn)}.wt.smart{background:var(--upbg);color:var(--up)}.wt.bot{background:#1d2433;color:var(--mut)}
+.empty{display:grid;place-items:center;height:100%;color:var(--mut);text-align:center;padding:30px}
+.empty b{display:block;color:var(--tx2);font-size:14px;margin-bottom:6px}
+/* agents */
+.verdict{padding:16px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center}
+.verdict .big{font-size:24px;font-weight:800;letter-spacing:.5px}
+.gauge{width:96px;height:58px;flex:none}
+.ag{padding:10px 14px;border-bottom:1px solid #151b26}
+.ag .row{display:flex;align-items:center;gap:9px}
+.ag .nm{font-weight:600;flex:1}
+.ag .ic{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.ag .ic.ok{background:var(--upbg);color:var(--up)}.ag .ic.x{background:var(--dnbg);color:var(--dn)}.ag .ic.n{background:#1a2130;color:var(--mut)}
+.ag .sc{font-family:var(--mono);font-size:12px;width:34px;text-align:right;color:var(--tx2)}
+.ag .meter{height:4px;background:#1a2230;border-radius:4px;margin:7px 0 0 29px;overflow:hidden}
+.ag .meter i{display:block;height:100%;border-radius:4px}
+.ag ul{margin:6px 0 0 29px;padding:0;list-style:none;color:var(--tx2);font-size:11.5px}
+.ag ul li::before{content:"› ";color:var(--mut)}
+.ag .desc{margin:3px 0 0 29px;color:var(--mut);font-size:11px}
+/* generic */
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.btn{all:unset;cursor:pointer;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;font-size:12.5px}
+.btn:hover{filter:brightness(1.1)}.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--tx2)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.note{color:var(--mut);font-size:12px}
+code{font-family:var(--mono);font-size:11.5px;background:#0b0f16;border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:#c8d3e2}
+.rule{padding:12px 14px;border-bottom:1px solid var(--line)}
+.rule:last-child{border:0}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.f{display:flex;flex-direction:column;gap:5px;color:var(--tx2);font-size:12px}
+.f small{color:var(--mut)}
+.f input,.f select{background:var(--bg2);border:1px solid var(--line2);color:var(--tx);border-radius:8px;padding:8px 10px;font:inherit;outline:none}
+.f input:focus,.f select:focus{border-color:var(--acc)}
+.log{font-family:var(--mono);font-size:12px}
+.log td{white-space:normal}
+.lv{font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px}
+.lv.info{background:#162033;color:#8fb0ff}.lv.error{background:var(--dnbg);color:var(--dn)}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:var(--r);border:1px solid rgba(245,165,36,.28);background:linear-gradient(90deg,rgba(245,165,36,.08),transparent);margin-bottom:12px;color:var(--tx2)}
+.banner b{color:var(--warn)}
+.toast{position:fixed;right:18px;bottom:18px;background:#111827;border:1px solid var(--line2);padding:10px 14px;border-radius:10px;display:none;z-index:9}
+@media (max-width:1180px){#term{grid-template-columns:minmax(300px,360px) minmax(0,1fr)}#agentsPane{display:none}.kpis{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">Trade Office <span>Lab</span></div>
-  <div class="mut" id="hdr"><span class="dot" id="d1"></span>bağlanıyor…</div>
-  <div class="paper">KAĞIT ÜSTÜ MOD · gerçek para kullanılmıyor</div>
-</header>
-<nav id="nav">
-  <button data-t="ov" class="on">Genel bakış</button>
-  <button data-t="live">Canlı tokenler</button>
-  <button data-t="pos">Kağıt işlemler</button>
-  <button data-t="res">Araştırma</button>
-  <button data-t="log">Kayıtlar</button>
-  <button data-t="set">Ayarlar</button>
+<nav id="rail">
+  <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16c784" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg></div>
+  <button data-p="terminal" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-3 3 2 4-5"/></svg>Terminal</button>
+  <button data-p="positions"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 5-6"/></svg>İşlemler</button>
+  <button data-p="agents"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0113 0"/><circle cx="19" cy="6" r="1.6"/><circle cx="5" cy="6" r="1.6"/></svg>Ajanlar</button>
+  <button data-p="research"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 11l2 2 3-4"/></svg>Araştırma</button>
+  <button data-p="logs"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h9M5 20h6"/></svg>Kayıtlar</button>
+  <div class="sp"></div>
+  <button data-p="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Ayarlar</button>
 </nav>
+
+<header id="top">
+  <h1 id="ptitle">Terminal</h1>
+  <div class="chips" id="chips"></div>
+  <span class="paper" title="Gerçek para kullanılmaz, cüzdan bağlı değil">KAĞIT ÜSTÜ MOD</span>
+  <span id="clock"></span>
+</header>
+
 <main>
-  <section id="ov">
-    <div class="grid k4" id="kpis"></div>
-    <div class="grid k2" style="margin-top:14px">
-      <div class="card"><h3>Kağıt üstü kâr/zarar (SOL)</h3><svg class="eq" id="eq" viewBox="0 0 600 120" preserveAspectRatio="none"></svg><div class="note" id="eqnote"></div></div>
-      <div class="card"><h3>Kayıtçılar</h3><div id="collectors"></div></div>
+<!-- TERMINAL -->
+<section id="p-terminal" class="on">
+  <div class="kpis" id="kpis"></div>
+  <div id="term">
+    <div class="pane">
+      <div class="ph"><h2>Canlı akış</h2>
+        <div class="r"><div class="seg" id="ffilter"><button data-f="all" class="on">Hepsi</button><button data-f="dec">Karar</button><button data-f="buy">Alım</button></div></div>
+      </div>
+      <div class="scroll"><table class="feed" style="table-layout:fixed"><colgroup><col><col style="width:64px"><col style="width:58px"><col style="width:62px"><col style="width:64px"></colgroup><thead><tr><th>Token</th><th class="n">Yaş</th><th class="n">MCap</th><th>Eğri</th><th class="n">Karar</th></tr></thead><tbody id="feed"></tbody></table></div>
     </div>
-    <div class="card" style="margin-top:14px"><h3>Son kararlar</h3><div class="scroll" style="max-height:320px"><table id="lastdec"></table></div></div>
-  </section>
-  <section id="live" class="hide">
-    <div class="card"><h3>Yeni pump.fun tokenleri (canlı)</h3>
-      <div class="note" id="livenote" style="margin-bottom:8px"></div>
-      <div class="scroll"><table id="toks"></table></div></div>
-  </section>
-  <section id="pos" class="hide">
-    <div class="grid k4" id="pk"></div>
-    <div class="card" style="margin-top:14px"><h3>Açık pozisyonlar</h3><table id="open"></table></div>
-    <div class="card" style="margin-top:14px"><h3>Kapanan işlemler</h3><div class="scroll"><table id="closed"></table></div></div>
-  </section>
-  <section id="res" class="hide">
-    <div class="card"><h3>Gece eğitimi</h3>
-      <div class="row"><button class="p" id="rt">Şimdi eğit</button><span class="note" id="rtnote"></span></div>
-      <p class="note">Önceki bütün günlerden öğrenir, son 24 saatte (hiç görmediği veride) bir kez test eder ve sonuçları karıştırılmış veride plasebo kontrolü yapar. Bir kural ancak en az 2 farklı günün testini geçerse ajanlara yüklenir.</p></div>
-    <div class="card" style="margin-top:14px"><h3>Ajanlara yüklenen kurallar</h3><table id="rules"></table></div>
-    <div class="card" style="margin-top:14px"><h3>Günlük raporlar</h3><div id="reps"></div></div>
-  </section>
-  <section id="log" class="hide"><div class="card"><h3>Sistem kayıtları</h3><div class="scroll"><table id="logs"></table></div></div></section>
-  <section id="set" class="hide">
-    <div class="card"><h3>Karar ve risk (kağıt üstü)</h3><div class="form" id="f1"></div></div>
-    <div class="card" style="margin-top:14px"><h3>Veri kaynakları</h3><div class="form" id="f2"></div>
-      <p class="note">PumpPortal anahtarı canlı işlem akışını açar (PumpPortal'da 0,02 SOL yüklü bir anahtar gerekir). Özel RPC (Helius, QuickNode) daha hızlı ve tam veri sağlar. İkisi de boşsa işlemler GeckoTerminal'den gecikmeli gelir ve kararlar lansmandan ~5 dk sonra verilir. Anahtarlar sadece bu bilgisayarda saklanır.</p></div>
-    <div class="row" style="margin-top:14px"><button class="p" id="save">Kaydet</button><span class="note" id="savenote"></span></div>
-  </section>
+    <div class="pane" id="detail"><div class="empty"><div><b>Bir token seç</b>Soldaki akıştan bir tokene tıklayınca fiyat grafiği, işlem akışı ve ajanların kararı burada görünür.</div></div></div>
+    <div class="pane" id="agentsPane">
+      <div class="ph"><h2>Karar hattı</h2><div class="r" id="agAge"></div></div>
+      <div class="scroll" id="agents"><div class="empty"><div><b>Karar bekleniyor</b>Her token için 9 ajan ayrı ayrı oy verir; bir veto alımı durdurur. Son kararı Karar ajanı verir.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- POSITIONS -->
+<section id="p-positions">
+  <div class="kpis" id="pkpis"></div>
+  <div class="grid2">
+    <div class="pane"><div class="ph"><h2>Kağıt bakiye eğrisi</h2><div class="r" id="eqnote"></div></div><div class="chartbox" style="height:280px;flex:none"><canvas id="eq"></canvas><div class="tip" id="eqtip"></div></div></div>
+    <div class="pane"><div class="ph"><h2>Çıkış nedenleri</h2></div><div class="pb" id="reasons"></div></div>
+  </div>
+  <div class="pane" style="margin-bottom:12px"><div class="ph"><h2>Açık pozisyonlar</h2><div class="r" id="opennote"></div></div>
+    <div style="overflow:auto"><table><thead><tr><th>Token</th><th>Açılış</th><th class="n">Boyut</th><th class="n">Çarpan</th><th class="n">K/Z (SOL)</th><th class="n">Skor</th><th class="n">Süre</th></tr></thead><tbody id="openpos"></tbody></table></div></div>
+  <div class="pane"><div class="ph"><h2>Kapanan işlemler</h2></div>
+    <div style="overflow:auto;max-height:420px"><table><thead><tr><th>Token</th><th>Açılış</th><th>Kapanış</th><th class="n">Boyut</th><th class="n">K/Z (SOL)</th><th class="n">Getiri</th><th>Neden</th></tr></thead><tbody id="closedpos"></tbody></table></div></div>
+</section>
+
+<!-- AGENTS -->
+<section id="p-agents">
+  <div class="banner"><div>Her yeni token sırayla bu ajanlardan geçer. Bir <b>veto</b> alımı tek başına durdurur; vetosuz tokenlerde ajan skorlarının ağırlıklı ortalaması eşiği geçmeli ve (ayar açıksa) örneklem dışı testten geçmiş bir kural eşleşmelidir. Alımdan sonra Çıkış ajanı her işlemde satış kararı verir.</div></div>
+  <div class="grid3" id="agstats"></div>
+  <div class="pane"><div class="ph"><h2>Son kararlar</h2><div class="r">son 300 karar</div></div>
+    <div style="overflow:auto;max-height:520px"><table><thead><tr><th>Zaman</th><th>Token</th><th class="n">Yaş</th><th class="n">MCap</th><th class="n">Skor</th><th>Sonuç</th><th>Veto / gerekçe</th></tr></thead><tbody id="declist"></tbody></table></div></div>
+</section>
+
+<!-- RESEARCH -->
+<section id="p-research">
+  <div class="banner"><div><b>Dürüst not:</b> Yeni tokenlerin çok büyük kısmı sıfıra gider. Bir kural, ancak hiç görmediği <b>en yeni 24 saatlik veride</b> (test) kazandırırsa ve bu en az <b>2 farklı günde</b> tekrar ederse kalıcı kurala dönüşür. Plasebo testi (sonuçlar rastgele karıştırılınca) 0 kural geçirmelidir; geçirirse o günün sonuçlarına güvenilmez.</div></div>
+  <div class="kpis" id="rkpis"></div>
+  <div class="grid2">
+    <div class="pane"><div class="ph"><h2>Günlük walk-forward raporları</h2><div class="r"><span id="rtnote"></span><button class="btn" id="rt">Şimdi eğit</button></div></div><div class="scroll" style="max-height:620px" id="reps"></div></div>
+    <div class="pane"><div class="ph"><h2>Kalıcı kurallar</h2><div class="r">canlı karar bunları kullanır</div></div><div class="scroll" style="max-height:620px" id="rules"></div></div>
+  </div>
+</section>
+
+<!-- LOGS -->
+<section id="p-logs">
+  <div class="pane"><div class="ph"><h2>Sistem kayıtları</h2><div class="r" id="lognote"></div></div>
+    <div style="overflow:auto"><table class="log"><thead><tr><th style="width:170px">Zaman</th><th style="width:70px">Seviye</th><th>Mesaj</th></tr></thead><tbody id="logs"></tbody></table></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="p-settings">
+  <div class="grid2" style="grid-template-columns:1fr 1fr">
+    <div class="pane"><div class="ph"><h2>Strateji ve risk (kağıt üstü)</h2></div><div class="pb"><div class="form" id="f1"></div></div></div>
+    <div class="pane"><div class="ph"><h2>Veri kaynakları ve sistem</h2></div><div class="pb"><div class="form" id="f2"></div>
+      <p class="note" style="margin-top:14px">Ücretsiz modda işlemler GeckoTerminal'den birkaç dakikada bir çekilir, karar ilk ~5. dakikada verilir. PumpPortal anahtarı (içinde ~0.02 SOL) ya da özel RPC girersen karar saniyeler içinde verilir. Anahtarlar yalnızca bu bilgisayarda saklanır.</p>
+      <p class="note" id="homenote"></p></div></div>
+  </div>
+  <button class="btn" id="save">Kaydet</button> <span class="note" id="savenote"></span>
+</section>
 </main>
-<div class="drawer" id="drw"><button class="close" onclick="drw.classList.remove('on')">×</button><div id="drwc"></div></div>
+<div class="toast" id="toast"></div>
+
 <script>
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
-const sol=(x,d=4)=>x==null?'—':(x>=0?'+':'')+Number(x).toFixed(d);
-const pct=x=>x==null?'—':(x*100).toFixed(1)+'%';
-const ago=ms=>{const s=Math.round((Date.now()-ms)/1000);return s<60?s+' sn':s<3600?Math.round(s/60)+' dk':Math.round(s/3600)+' sa'};
-const dur=s=>s<60?s+' sn':s<3600?Math.round(s/60)+' dk':(s/3600).toFixed(1)+' sa';
-let tab='ov';
-const AG={security:'Güvenlik',dev:'Dev cüzdanı',holders:'Holder dağılımı',flow:'Alım/satım akışı',momentum:'Momentum',social:'Sosyal',smart_money:'Akıllı para',regime:'Piyasa rejimi',strategy:'Doğrulanmış strateji'};
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==tab));refresh()};
-function badge(v){if(!v)return '<span class="b wait">bekliyor</span>';if(v.buy)return '<span class="b buy">AL</span>';if(v.verdicts.some(a=>a.veto))return '<span class="b veto">VETO</span>';return '<span class="b no">ALMA</span>'}
-function kpi(t,v,s,cls=''){return `<div class="card kpi"><h3>${t}</h3><div class="v ${cls}">${v}</div><div class="s">${s||''}</div></div>`}
-function showVerdict(sym,v){if(!v){$('drwc').innerHTML='<p class="note">Henüz karar verilmedi.</p>';drw.classList.add('on');return}
- $('drwc').innerHTML=`<h2 style="margin:0 0 4px">${esc(sym)}</h2><div class="row">${badge(v)}<span class="mut">skor ${v.score} · lansmandan ${v.age_s} sn sonra</span></div>
- <p class="note">mcap ${v.mcap_sol} SOL · curve ${pct(v.progress)} · tekil alıcı ${v.uniq_buyers} · top10 ${pct(v.top10)}</p>`+
- v.verdicts.map(a=>`<div class="agent"><b>${esc(AG[a.agent]||a.agent)}</b> <span class="${a.veto?'neg':'mut'}">${a.veto?'VETO':a.score}</span><div class="note">${esc(a.reasons.join(' · ')||'—')}</div></div>`).join('');drw.classList.add('on')}
-async function refresh(){
- try{const s=await J('/api/status');$('hdr').innerHTML=`<span class="dot ok"></span>çalışıyor · ${dur(s.uptime_s)} · veri ${s.data_mb} MB · boş disk ${s.disk_free_gb} GB`;
-  if(tab==='ov'){const e=s.engine,p=s.pump||{};const pos=await J('/api/positions');
-   $('kpis').innerHTML=kpi('İzlenen yeni token',e.tokens,`${p.create||0} lansman bu bölümde`)+kpi('Ajan kararı',e.decisions,`${e.buys} alım · ${e.open} açık`)+kpi('Kağıt kâr/zarar',sol(pos.summary.pnl_sol,3)+' SOL',`${pos.summary.closed} kapanan · kazanma ${pct(pos.summary.win_rate)}`,pos.summary.pnl_sol>=0?'pos':'neg')+kpi('Doğrulanmış kural',e.rules,`akıllı cüzdan ${e.smart_wallets} · bot ${e.bots}`);
-   drawEq(pos.equity);
-   $('collectors').innerHTML=`<table><tr><th>Kayıtçı</th><th>Durum</th><th>Ayrıntı</th></tr>
-    <tr><td>pump.fun</td><td>${s.pump?'<span class="b buy">açık</span>':'<span class="b no">kapalı</span>'}</td><td class="mut">kaynak: ${p.mode||'—'} · işlem ${p.trade||0} · bekleyen ${p.backlog||0}</td></tr>
-    <tr><td>Diğer platformlar</td><td>${s.pools?'<span class="b buy">açık</span>':'<span class="b no">kapalı</span>'}</td><td class="mut">havuz ${s.pools?.pools||0} · işlem ${s.pools?.trades||0}</td></tr>
-    <tr><td>Gece eğitimi</td><td>${s.retrain.running?'<span class="b wait">çalışıyor</span>':'<span class="b no">bekliyor</span>'}</td><td class="mut">${s.retrain.last?'son: '+new Date(s.retrain.last*1000).toLocaleString('tr-TR'):'henüz çalışmadı'}</td></tr></table>`;
-   const d=await J('/api/decisions?limit=25');$('lastdec').innerHTML='<tr><th>Zaman</th><th>Token</th><th>Karar</th><th>Skor</th><th>mcap</th><th>Neden</th></tr>'+d.map(x=>`<tr class="click" data-i="${esc(x.mint)}"><td>${ago(x.t)} önce</td><td>${esc(x.symbol)}</td><td>${badge(x)}</td><td>${x.score}</td><td>${x.mcap_sol}</td><td class="mut">${esc((x.verdicts.find(a=>a.veto)||{reasons:[]}).reasons.join('; ').slice(0,80))}</td></tr>`).join('');
-   $('lastdec').onclick=ev=>{const r=ev.target.closest('tr[data-i]');if(!r)return;const x=d.find(z=>z.mint===r.dataset.i);showVerdict(x.symbol,x)}}
-  if(tab==='live'){const t=await J('/api/tokens?limit=80');const m=s.pump?.mode;$('livenote').textContent=m==='gecko'?'İşlemler GeckoTerminal\'den gecikmeli geliyor: kararlar lansmandan yaklaşık 5 dk sonra veriliyor. Ayarlar\'dan canlı kaynak ekleyebilirsin.':'Canlı işlem akışı açık.';
-   $('toks').innerHTML='<tr><th>Token</th><th>Yaş</th><th>mcap (SOL)</th><th>Curve</th><th>İşlem</th><th>Karar</th><th>Skor</th><th></th></tr>'+t.map(x=>`<tr class="click" data-i="${esc(x.mint)}"><td><b>${esc(x.symbol)}</b> <span class="mut">${esc(x.name.slice(0,18))}</span></td><td>${dur(x.age_s)}</td><td>${x.mcap_sol}</td><td><div class="bar"><i style="width:${Math.round(x.progress*100)}%"></i></div></td><td>${x.trades}</td><td>${badge(x.verdict)}</td><td>${x.verdict?x.verdict.score:''}</td><td>${x.open?'<span class="b buy">pozisyon</span>':''} <a href="https://pump.fun/coin/${esc(x.mint)}" target="_blank" rel="noopener">↗</a></td></tr>`).join('');
-   $('toks').onclick=ev=>{if(ev.target.tagName==='A')return;const r=ev.target.closest('tr[data-i]');if(!r)return;const x=t.find(z=>z.mint===r.dataset.i);showVerdict(x.symbol,x.verdict)}}
-  if(tab==='pos'){const p=await J('/api/positions');$('pk').innerHTML=kpi('Açık',p.open.length,'')+kpi('Kapanan',p.summary.closed,'')+kpi('Toplam kâr/zarar',sol(p.summary.pnl_sol,3)+' SOL','',p.summary.pnl_sol>=0?'pos':'neg')+kpi('Kazanma oranı',pct(p.summary.win_rate),'');
-   $('open').innerHTML='<tr><th>Token</th><th>Açılış</th><th>Boyut</th><th>Çarpan</th><th>Anlık k/z</th></tr>'+(p.open.map(x=>`<tr><td>${esc(x.symbol)}</td><td>${ago(x.opened_ms)} önce</td><td>${x.size_sol} SOL</td><td class="${x.mult>=1?'pos':'neg'}">${x.mult}x</td><td class="${x.unrealized_sol>=0?'pos':'neg'}">${sol(x.unrealized_sol)}</td></tr>`).join('')||'<tr><td colspan=5 class="mut">Açık pozisyon yok</td></tr>');
-   $('closed').innerHTML='<tr><th>Token</th><th>Kapanış</th><th>Boyut</th><th>Sonuç</th><th>Neden</th></tr>'+(p.closed.map(x=>`<tr><td>${esc(x.symbol)}</td><td>${ago(x.closed_ms)} önce</td><td>${x.size_sol}</td><td class="${x.realized_sol>=0?'pos':'neg'}">${sol(x.realized_sol)} SOL</td><td class="mut">${esc(x.reason)}</td></tr>`).join('')||'<tr><td colspan=5 class="mut">Henüz kapanan işlem yok</td></tr>')}
-  if(tab==='res'){const r=await J('/api/research');$('rtnote').textContent=r.retrain.running?'eğitim çalışıyor…':(r.retrain.last?'son eğitim: '+new Date(r.retrain.last*1000).toLocaleString('tr-TR'):'');$('rt').disabled=r.retrain.running;
-   $('rules').innerHTML='<tr><th>Kaynak</th><th>T</th><th>Kural</th><th>Çıkış</th><th>Geçtiği günler</th></tr>'+(r.rules.map(x=>`<tr><td>${x.label}</td><td>${x.T} sn</td><td><code>${esc(x.rule)}</code></td><td>${esc(x.exit)}</td><td>${x.days.join(', ')}</td></tr>`).join('')||'<tr><td colspan=5 class="mut">Henüz 2 farklı günde test geçen kural yok. Bu normal: ajanlar o zamana kadar alım yapmaz ya da sadece varsayılan süzgeçlerle karar verir.</td></tr>');
-   $('reps').innerHTML=r.reports.map(x=>`<div class="agent"><b>${x.date}</b> · ${x.label} · ${x.tokens} token · ${Number(x.tested||0).toLocaleString('tr-TR')} hipotez · plasebo <span class="${x.placebo?'neg':'pos'}">${x.placebo}</span> · test geçen <b>${x.passed.length}</b>${x.passed.slice(0,5).map(f=>`<div class="note">T=${f.T} <code>${esc(f.rule)}</code> ${esc(f.exit)} → test ort ${pct(f.test.mean)} (n=${f.test.n}), hepsini al ${pct(f.test_baseline_all_tokens.mean)}</div>`).join('')}${x.passed.length>5?`<div class="note">+${x.passed.length-5} kural daha</div>`:''}</div>`).join('')||'<p class="note">Henüz rapor yok. İlk gece eğitiminden sonra burada görünecek.</p>'}
-  if(tab==='log'){const l=await J('/api/logs');$('logs').innerHTML=l.map(x=>`<tr><td class="mut">${new Date(x.t).toLocaleString('tr-TR')}</td><td class="${x.level==='error'?'neg':''}">${esc(x.msg)}</td></tr>`).join('')}
- }catch(e){console.error('refresh',e&&e.stack||e);$('hdr').innerHTML='<span class="dot bad"></span>sunucuya ulaşılamıyor'}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
+const nf=(x,d=2)=>x==null||isNaN(x)?'—':Number(x).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=1)=>x==null||isNaN(x)?'—':(x>=0?'+':'')+(x*100).toFixed(d)+'%';
+const sol=(x,d=4)=>x==null?'—':(x>=0?'+':'')+nf(x,d);
+const age=s=>{s=Math.max(0,Math.round(s));if(s<60)return s+'sn';if(s<3600)return Math.floor(s/60)+'dk '+String(s%60).padStart(2,'0');return Math.floor(s/3600)+'sa '+Math.floor(s%3600/60)+'dk'};
+const tm=ms=>ms?new Date(ms).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+const dtm=ms=>ms?new Date(ms).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h%360}
+function avatar(sym,mint){const h=hue(mint||sym);return `<div class="av" style="background:linear-gradient(135deg,hsl(${h} 55% 38%),hsl(${(h+40)%360} 60% 26%))">${esc((sym||'?').slice(0,2).toUpperCase())}</div>`}
+const AG={security:['Güvenlik','Mint/freeze yetkisi, RugCheck, dev satışı, bundle'],dev:['Dev cüzdanı','Geliştiricinin geçmişi ve elindeki pay'],holders:['Holder dağılımı','İlk 10 cüzdanın payı, holder sayısı'],flow:['Alım/satım akışı','Net alım, wash trade şüphesi'],momentum:['Momentum','Hız, zirveden düşüş, eğri ilerlemesi'],social:['Sosyal','Twitter / Telegram / web sitesi'],smart_money:['Akıllı para','Daha önce kazanan cüzdanlar, bot oranı'],regime:['Piyasa rejimi','Son 10 dakikadaki lansman yoğunluğu'],strategy:['Doğrulanmış strateji','Örneklem dışı testi geçmiş kural eşleşmesi']};
+const agName=a=>(AG[a]||[a])[0];
+function vtag(v,open,mig){if(open)return '<span class="tag pos">POZİSYON</span>';if(mig)return '<span class="tag mig">MİGRE</span>';if(!v)return '<span class="tag wait">bekliyor</span>';if(v.buy)return '<span class="tag buy">AL</span>';if(v.verdicts.some(a=>a.veto))return '<span class="tag veto">VETO</span>';return '<span class="tag no">ALMA</span>'}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+
+/* ---------- canvas charts ---------- */
+function setup(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return [c,r.width,r.height]}
+function spark(cv,data,color){if(!cv)return;const [c,w,h]=setup(cv);c.clearRect(0,0,w,h);if(!data||data.length<2)return;const mx=Math.max(...data),mn=Math.min(...data,0),rg=mx-mn||1;
+  c.beginPath();data.forEach((v,i)=>{const x=i/(data.length-1)*w,y=h-2-(v-mn)/rg*(h-4);i?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle=color;c.lineWidth=1.5;c.stroke();
+  c.lineTo(w,h);c.lineTo(0,h);c.closePath();const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,color+'55');g.addColorStop(1,color+'00');c.fillStyle=g;c.fill()}
+function bars(cv,data,color){if(!cv)return;const [c,w,h]=setup(cv);c.clearRect(0,0,w,h);if(!data||!data.length)return;const mx=Math.max(...data,1),bw=w/data.length;c.fillStyle=color;data.forEach((v,i)=>{const bh=v/mx*(h-2);c.globalAlpha=.35+.65*(i/data.length);c.fillRect(i*bw,h-bh,Math.max(1,bw-1),bh)});c.globalAlpha=1}
+function lineChart(cv,tip,pts,o={}){
+  const [c,w,h]=setup(cv);c.clearRect(0,0,w,h);const P={l:10,r:62,t:14,b:24};
+  if(!pts||pts.length<2){c.fillStyle=css('--mut');c.font='12px Segoe UI';c.fillText(o.empty||'Henüz yeterli veri yok',P.l+6,h/2);cv.onmousemove=null;return}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0)x1=x0+1;
+  let y0=Math.min(...ys,o.base??Infinity),y1=Math.max(...ys,o.base??-Infinity);const pad=(y1-y0)*.12||Math.abs(y1)*.1||1;y0-=pad;y1+=pad;
+  const X=x=>P.l+(x-x0)/(x1-x0)*(w-P.l-P.r),Y=y=>P.t+(1-(y-y0)/(y1-y0))*(h-P.t-P.b);
+  c.font='11px '+css('--mono');c.strokeStyle=css('--line');c.fillStyle=css('--mut');c.lineWidth=1;
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4,y=Y(v);c.beginPath();c.moveTo(P.l,y);c.lineTo(w-P.r,y);c.globalAlpha=.6;c.stroke();c.globalAlpha=1;c.fillText((o.fy||(v=>nf(v,1)))(v),w-P.r+8,y+4)}
+  for(let i=0;i<=4;i++){const v=x0+(x1-x0)*i/4;c.fillText((o.fx||tm)(v),Math.min(w-P.r-50,Math.max(P.l,X(v)-24)),h-7)}
+  if(o.base!=null){c.setLineDash([4,4]);c.strokeStyle=css('--dim');c.beginPath();c.moveTo(P.l,Y(o.base));c.lineTo(w-P.r,Y(o.base));c.stroke();c.setLineDash([])}
+  const last=ys[ys.length-1],col=o.color||(last>=(o.base??ys[0])?css('--up'):css('--dn'));
+  c.beginPath();pts.forEach((p,i)=>{const x=X(p[0]),y=Y(p[1]);if(!i)c.moveTo(x,y);else if(o.step){c.lineTo(x,Y(pts[i-1][1]));c.lineTo(x,y)}else c.lineTo(x,y)});
+  c.strokeStyle=col;c.lineWidth=1.8;c.stroke();c.lineTo(X(x1),h-P.b);c.lineTo(X(x0),h-P.b);c.closePath();
+  const g=c.createLinearGradient(0,P.t,0,h-P.b);g.addColorStop(0,col+'40');g.addColorStop(1,col+'00');c.fillStyle=g;c.fill();
+  (o.marks||[]).forEach(m=>{if(m.x<x0||m.x>x1)return;const x=X(m.x);c.strokeStyle=m.c;c.setLineDash([3,3]);c.beginPath();c.moveTo(x,P.t);c.lineTo(x,h-P.b);c.stroke();c.setLineDash([]);c.fillStyle=m.c;c.font='600 10.5px Segoe UI';c.fillText(m.t,Math.min(x+4,w-P.r-60),P.t+10)});
+  (o.dots||[]).forEach(d=>{c.beginPath();c.arc(X(d[0]),Y(d[1]),d[3]||2.4,0,7);c.fillStyle=d[2];c.fill()});
+  const ly=Y(last);c.fillStyle=col;c.fillRect(w-P.r+2,ly-9,P.r-4,18);c.fillStyle='#04110b';c.font='700 11px '+css('--mono');c.fillText((o.fy||(v=>nf(v,1)))(last),w-P.r+6,ly+4);
+  cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left;let bi=0,bd=1e18;pts.forEach((p,i)=>{const d=Math.abs(X(p[0])-mx);if(d<bd){bd=d;bi=i}});const p=pts[bi];
+    lineChart.overlay(cv,c,w,h,X(p[0]),Y(p[1]),P);tip.style.display='block';tip.innerHTML=(o.tip||(p=>`${tm(p[0])}<br><b>${nf(p[1],2)}</b>`))(p,bi);
+    tip.style.left=Math.min(r.width-tip.offsetWidth-8,X(p[0])+12)+'px';tip.style.top=Math.max(4,Y(p[1])-44)+'px'};
+  cv.onmouseleave=()=>{tip.style.display='none';lineChart(cv,tip,pts,o)};
+  cv._snap=c.getImageData(0,0,cv.width,cv.height);
 }
-function drawEq(pts){const svg=$('eq');if(!pts.length){svg.innerHTML='';$('eqnote').textContent='Henüz kapanan kağıt işlem yok.';return}
- const ys=pts.map(p=>p[1]).concat([0]),mn=Math.min(...ys),mx=Math.max(...ys),sp=(mx-mn)||1,n=pts.length;
- const xy=pts.map((p,i)=>[(n===1?600:i/(n-1)*600),110-(p[1]-mn)/sp*100]);const z=110-(0-mn)/sp*100;
- const last=pts[n-1][1];svg.innerHTML=`<line x1="0" x2="600" y1="${z}" y2="${z}" stroke="#2a3346" stroke-dasharray="4 4"/><polyline fill="none" stroke="${last>=0?'#2fd47a':'#ff5d6c'}" stroke-width="2" points="${xy.map(p=>p.join(',')).join(' ')}"/>`;
- $('eqnote').textContent=`${n} kapanan işlem · son ${sol(last,3)} SOL`}
-const F1=[['decision_T','Karar anı (sn)','number'],['threshold','Alım eşiği (0-1)','number'],['require_strategy','Sadece doğrulanmış kural eşleşirse al','bool'],['bankroll_sol','Kağıt bakiye (SOL)','number'],['per_trade','İşlem başına bakiye oranı','number'],['max_open','En fazla açık pozisyon','number'],['daily_loss_limit','Günlük zarar limiti (oran)','number'],['tp','Kâr al (x)','number'],['sl','Stop (x)','number'],['trail','Takip eden stop (oran)','number'],['max_minutes','En uzun tutma (dk)','number']];
-const F2=[['pumpportal_api_key','PumpPortal API anahtarı','secret'],['solana_rpc','Özel Solana RPC URL','secret'],['record_pumpfun','pump.fun kaydı','bool'],['record_launchpads','Diğer platformlar kaydı','bool'],['retrain_hour','Gece eğitimi saati','number']];
+lineChart.overlay=(cv,c,w,h,x,y,P)=>{c.putImageData(cv._snap,0,0);c.strokeStyle='#8a96a8';c.globalAlpha=.5;c.setLineDash([2,3]);c.beginPath();c.moveTo(x,P.t);c.lineTo(x,h-P.b);c.moveTo(P.l,y);c.lineTo(w-P.r,y);c.stroke();c.setLineDash([]);c.globalAlpha=1;c.beginPath();c.arc(x,y,4,0,7);c.fillStyle='#fff';c.fill()};
+function gauge(score,thr,buy){const r=40,cx=48,cy=50,a=s=>Math.PI*(1-s),pt=s=>[cx+r*Math.cos(a(s)),cy-r*Math.sin(a(s))];const [ex,ey]=pt(Math.max(.001,Math.min(1,score))),[tx,ty]=pt(thr);
+  return `<svg class="gauge" viewBox="0 0 96 58"><path d="M8 50 A40 40 0 0 1 88 50" stroke="#1a2230" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M8 50 A40 40 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${buy?css('--up'):score>=thr?css('--warn'):'#5b6578'}" stroke-width="8" fill="none" stroke-linecap="round"/><line x1="${tx}" y1="${ty}" x2="${cx+(r-12)*Math.cos(a(thr))}" y2="${cy-(r-12)*Math.sin(a(thr))}" stroke="#e6ebf2" stroke-width="2"/><text x="48" y="48" text-anchor="middle" fill="#e6ebf2" font-size="15" font-weight="700" font-family="Consolas">${score.toFixed(2)}</text></svg>`}
+
+/* ---------- navigation ---------- */
+let page='terminal',sel=null,feedFilter='all',ST=null,lastSeen=new Set(),firstFeed=true;
+const TITLES={terminal:['Terminal','canlı tokenler ve ajan kararları'],positions:['İşlemler','kağıt üstü pozisyonlar ve K/Z'],agents:['Ajanlar','karar hattının istatistikleri'],research:['Araştırma','hipotez taraması ve günlük eğitim'],logs:['Kayıtlar','sistem olayları'],settings:['Ayarlar','strateji, risk ve veri kaynakları']};
+document.querySelectorAll('#rail button').forEach(b=>b.onclick=()=>{page=b.dataset.p;document.querySelectorAll('#rail button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='p-'+page));$('ptitle').innerHTML=`${TITLES[page][0]}<small>${TITLES[page][1]}</small>`;tick(true)});
+$('ffilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;feedFilter=b.dataset.f;$('ffilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tick(true)};
+$('ptitle').innerHTML=`${TITLES.terminal[0]}<small>${TITLES.terminal[1]}</small>`;
+setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('tr-TR')},1000);
+
+/* ---------- status / KPIs ---------- */
+function chips(s){const p=s.pump||{},q=s.pools||{},mode={gecko:'GeckoTerminal',ws:'PumpPortal canlı',rpc:'Solana RPC'}[p.mode]||'—';
+  const up=s.uptime_s;const st=x=>x?'ok':'bad';
+  $('chips').innerHTML=`<span class="chip"><span class="dot ${st(s.pump)}"></span>pump.fun <b>${s.pump?mode:'kapalı'}</b></span>
+  <span class="chip"><span class="dot ${st(s.pools)}"></span>Diğer platformlar <b>${s.pools?nf(q.pools||0,0)+' havuz':'kapalı'}</b></span>
+  <span class="chip">Takip <b>${nf(p.tracked||0,0)}</b> · kuyruk <b>${nf(p.backlog||0,0)}</b></span>
+  <span class="chip">Veri <b>${nf(s.data_mb,1)} MB</b> · boş disk <b>${nf(s.disk_free_gb,0)} GB</b></span>
+  <span class="chip">Çalışma <b>${age(up)}</b></span>`}
+function kpi(l,v,s,cls='',id=''){return `<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}</div><div class="s">${s||''}</div>${id?`<canvas id="${id}"></canvas>`:''}</div>`}
+function renderKpis(s,pos){const t=s.today||{},a=s.totals||{},e=s.engine||{},lp=s.launches_per_min||[];const last10=lp.slice(-10).reduce((x,y)=>x+y,0);
+  const pnl=pos?pos.summary.pnl_sol:a.pnl_sol,wr=pos?pos.summary.win_rate:null;
+  $('kpis').innerHTML=kpi('Yeni token / dk',nf(last10/10,1),`son 2 saat · bugün ${nf(e.tokens||0,0)} izlendi`,'','k1')+
+    kpi('Ajan kararı',nf(t.decisions||0,0),`bugün · toplam ${nf(a.decisions||0,0)}`)+
+    kpi('Alım sinyali',nf(t.buys||0,0),`bugün · toplam ${nf(a.buys||0,0)}`,t.buys?'up':'')+
+    kpi('Açık pozisyon',`${e.open||0}<span class="mut" style="font-size:14px">/${s.settings.max_open}</span>`,`işlem başı ${nf(s.settings.per_trade*s.settings.bankroll_sol,3)} SOL`)+
+    kpi('Gerçekleşen K/Z',sol(pnl,3)+' <span class="mut" style="font-size:13px">SOL</span>',`${a.closed||0} kapanan işlem`,pnl>0?'up':pnl<0?'dn':'',pos&&pos.equity.length>1?'k5':'')+
+    kpi('Kazanma oranı',wr==null?'—':Math.round(wr*100)+'%',`kalıcı kural: ${e.rules||0} · akıllı cüzdan: ${nf(e.smart_wallets||0,0)}`);
+  bars($('k1'),lp.slice(-60),css('--acc'));if(pos&&pos.equity.length>1)spark($('k5'),pos.equity.map(x=>x[1]),pnl>=0?css('--up'):css('--dn'))}
+
+/* ---------- terminal ---------- */
+function renderFeed(list){let rows=list;if(feedFilter==='dec')rows=list.filter(t=>t.verdict);if(feedFilter==='buy')rows=list.filter(t=>t.verdict&&t.verdict.buy||t.open);
+  if(!rows.length){$('feed').innerHTML=`<tr><td colspan="5"><div class="empty" style="height:auto;padding:40px 10px"><div><b>${list.length?'Bu filtrede token yok':'Yeni token bekleniyor'}</b>${list.length?'':'pump.fun\'da her dakika onlarca token çıkıyor; ilk kayıtlar birkaç saniye içinde gelir.'}</div></div></td></tr>`;return}
+  $('feed').innerHTML=rows.map(t=>{const isNew=!firstFeed&&!lastSeen.has(t.mint);return `<tr data-m="${t.mint}" class="${t.mint===sel?'sel':''} ${isNew?'new':''}">
+    <td><div class="tk">${avatar(t.symbol,t.mint)}<div class="sym">${esc(t.symbol||'?')}<small>${t.trades} işlem · ${esc(t.name)}</small></div></div></td>
+    <td class="n mono mut">${age(t.age_s)}</td><td class="n mono">${nf(t.mcap_sol,1)}</td>
+    <td><div class="bar"><i style="width:${Math.min(100,t.progress*100)}%"></i></div><span class="mut mono" style="font-size:10.5px">${Math.round(t.progress*100)}%</span></td>
+    <td class="n">${vtag(t.verdict,t.open,t.migrated)}${t.verdict?`<div class="mut mono" style="font-size:10.5px;margin-top:2px">${t.verdict.score.toFixed(2)}</div>`:''}</td></tr>`}).join('');
+  lastSeen=new Set(list.map(t=>t.mint));firstFeed=false;
+  $('feed').querySelectorAll('tr[data-m]').forEach(tr=>tr.onclick=()=>{sel=tr.dataset.m;$('feed').querySelectorAll('tr').forEach(x=>x.classList.toggle('sel',x===tr));loadDetail()})}
+async function loadDetail(){if(!sel)return;let d;try{d=await J('/api/token/'+sel)}catch(e){$('detail').innerHTML='<div class="empty"><div><b>Token artık izlenmiyor</b>30 dakikadan eski tokenler hafızadan çıkarılır; verileri diskte saklanır.</div></div>';renderAgents(null);return}
+  const s=d.series,first=s[0][1],last=s[s.length-1][1],ch=first?last/first-1:0,v=d.verdict,p=d.position;
+  const marks=[];if(v)marks.push({x:v.t,t:'karar '+(v.buy?'AL':'ALMA'),c:v.buy?css('--up'):'#8a96a8'});if(p)marks.push({x:p.opened_ms,t:'giriş',c:css('--acc')});
+  const dots=d.tape.map(x=>[x.t,x.mcap,x.buy?css('--up'):css('--dn'),Math.min(5,1.6+Math.sqrt(x.sol)*1.6)]);
+  const soc=Object.entries(d.socials||{}).map(([k,u])=>`<a href="${esc(u)}" target="_blank">${{twitter:'X',telegram:'Telegram',website:'Web'}[k]}</a>`).join('');
+  $('detail').innerHTML=`<div class="dh">${avatar(d.symbol,d.mint)}<div><div class="t1">${esc(d.symbol)} <span class="mut" style="font-weight:500;font-size:13px">${esc(d.name)}</span> ${d.migrated?'<span class="tag mig">MİGRE OLDU</span>':''}</div>
+    <div class="t2"><span class="mono">${d.mint.slice(0,6)}…${d.mint.slice(-6)}</span><button class="iconbtn" id="cp">kopyala</button><span class="links"><a href="https://pump.fun/coin/${d.mint}" target="_blank">pump.fun</a><a href="https://dexscreener.com/solana/${d.mint}" target="_blank">DexScreener</a><a href="https://solscan.io/token/${d.mint}" target="_blank">Solscan</a>${soc}</span></div></div>
+    <div class="big"><div class="v">${nf(last,2)} <span class="mut" style="font-size:13px">SOL</span></div><div class="${ch>=0?'up':'dn'} mono">${pct(ch)} · ${age(d.age_s)}</div></div></div>
+    <div class="stats"><div><div class="l">Eğri ilerlemesi</div><div class="v">${(d.progress*100).toFixed(1)}%</div></div><div><div class="l">Alım / Satım</div><div class="v"><span class="up">${d.n_buys}</span> / <span class="dn">${d.n_sells}</span></div></div>
+    <div><div class="l">Hacim (SOL)</div><div class="v">${nf(d.buy_sol+d.sell_sol,2)}</div></div><div><div class="l">Net akış</div><div class="v ${d.buy_sol-d.sell_sol>=0?'up':'dn'}">${sol(d.buy_sol-d.sell_sol,2)}</div></div>
+    <div><div class="l">Tekil cüzdan</div><div class="v">${d.uniq}</div></div><div><div class="l">Dev alımı</div><div class="v">${nf(d.dev_sol,2)} SOL</div></div></div>
+    <div class="chartbox"><canvas id="pc"></canvas><div class="tip" id="pctip"></div></div>
+    <div class="tape scroll"><table><thead><tr><th>Zaman</th><th>Yön</th><th class="n">SOL</th><th class="n">MCap</th><th>Cüzdan</th></tr></thead><tbody>${d.tape.map(x=>`<tr><td class="mono mut">${tm(x.t)}</td><td class="${x.buy?'up':'dn'}" style="font-weight:600">${x.buy?'ALIM':'SATIŞ'}</td><td class="n mono">${nf(x.sol,3)}</td><td class="n mono">${nf(x.mcap,1)}</td><td class="mono mut">${esc(x.w)}${x.dev?'<span class="wt dev">DEV</span>':''}${x.smart?'<span class="wt smart">AKILLI</span>':''}${x.bot?'<span class="wt bot">BOT</span>':''}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Henüz işlem verisi yok (ücretsiz modda ilk işlemler ~5. dakikada gelir)</td></tr>'}</tbody></table></div>`;
+  $('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(d.mint);toast('Adres kopyalandı')};
+  lineChart($('pc'),$('pctip'),s,{base:first,marks,dots,fy:v=>nf(v,1),tip:p=>`${tm(p[0])}<br>MCap <b>${nf(p[1],2)} SOL</b><br><span class="${p[1]>=first?'up':'dn'}">${pct(p[1]/first-1)}</span>`,empty:'İşlem verisi bekleniyor…'});
+  renderAgents(d)}
+function renderAgents(d){const v=d&&d.verdict;if(!v){$('agAge').textContent='';$('agents').innerHTML=`<div class="empty"><div><b>${d?'Karar bekleniyor':'Token seçilmedi'}</b>${d?`Karar, token ${ST?ST.settings.decision_T:60} saniyelik olunca (ücretsiz modda ilk veri gelince) verilir.`:''}</div></div>`;return}
+  const thr=ST?ST.settings.threshold:.62,veto=v.verdicts.filter(a=>a.veto);
+  $('agAge').textContent=`${age(v.age_s)} yaşında karar`;
+  const big=v.buy?['AL','up','Tüm ajanlar onayladı, skor eşiğin üstünde']:veto.length?['VETO','dn',veto.map(a=>agName(a.agent)).join(', ')+' veto etti']:['ALMA','mut',v.score<thr?`Skor eşiğin (${thr}) altında`:'Doğrulanmış kural eşleşmedi'];
+  $('agents').innerHTML=`<div class="verdict">${gauge(v.score,thr,v.buy)}<div><div class="big ${big[1]}">${big[0]}</div><div class="note">${esc(big[2])}</div><div class="note mono" style="margin-top:4px">MCap ${nf(v.mcap_sol,1)} · top10 ${Math.round((v.top10||0)*100)}% · ${v.uniq_buyers} alıcı</div></div></div>`+
+   v.verdicts.map(a=>{const c=a.veto?css('--dn'):a.score>=.6?css('--up'):a.score>=.35?css('--warn'):'#5b6578';return `<div class="ag"><div class="row"><span class="ic ${a.veto?'x':a.score>=.5?'ok':'n'}">${a.veto?'✕':a.score>=.5?'✓':'–'}</span><span class="nm">${agName(a.agent)}</span>${a.veto?'<span class="tag veto">VETO</span>':''}<span class="sc">${a.score.toFixed(2)}</span></div>
+   <div class="meter"><i style="width:${a.score*100}%;background:${c}"></i></div>${a.reasons.length?`<ul>${a.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:`<div class="desc">${esc((AG[a.agent]||['',''])[1])}</div>`}</div>`}).join('')}
+
+/* ---------- positions ---------- */
+function renderPositions(p){const s=p.summary,closed=p.closed;const avg=closed.length?closed.reduce((x,c)=>x+(c.realized_sol/c.size_sol),0)/closed.length:null;
+  const best=closed.reduce((b,c)=>Math.max(b,c.realized_sol/c.size_sol),-1),worst=closed.reduce((b,c)=>Math.min(b,c.realized_sol/c.size_sol),1e9);
+  $('pkpis').innerHTML=kpi('Gerçekleşen K/Z',sol(s.pnl_sol,4)+' <span class="mut" style="font-size:13px">SOL</span>','tüm kapanan işlemler',s.pnl_sol>0?'up':s.pnl_sol<0?'dn':'')+kpi('İşlem sayısı',s.closed,'kapanan')+kpi('Kazanma oranı',s.win_rate==null?'—':Math.round(s.win_rate*100)+'%','kârla kapanan')+
+   kpi('Ortalama getiri',pct(avg),'işlem başına, maliyetler dahil',avg>0?'up':avg<0?'dn':'')+kpi('En iyi',closed.length?pct(best):'—','tek işlem','up')+kpi('En kötü',closed.length?pct(worst):'—','tek işlem','dn');
+  lineChart($('eq'),$('eqtip'),p.equity.length?[[p.equity[0][0]-1,0],...p.equity]:[],{base:0,step:true,fy:v=>nf(v,3),fx:dtm,tip:q=>`${dtm(q[0])}<br>Toplam <b>${sol(q[1],4)} SOL</b>`,empty:'İlk kağıt işlem kapanınca bakiye eğrisi burada çizilir'});
+  $('eqnote').textContent=`başlangıç ${nf(ST?ST.settings.bankroll_sol:1,2)} SOL kağıt bakiye`;
+  const rs={};closed.forEach(c=>{const k=(c.reason||'?').split(' (')[0];rs[k]=rs[k]||{n:0,pnl:0};rs[k].n++;rs[k].pnl+=c.realized_sol});const mx=Math.max(1,...Object.values(rs).map(x=>x.n));
+  $('reasons').innerHTML=Object.entries(rs).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>`<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between"><span>${esc(k)}</span><span class="mono ${x.pnl>=0?'up':'dn'}">${x.n} · ${sol(x.pnl,3)}</span></div><div class="bar" style="width:100%;margin-top:5px"><i style="width:${x.n/mx*100}%"></i></div></div>`).join('')||'<div class="note">Henüz kapanan işlem yok.</div>';
+  $('opennote').textContent=`${p.open.length} açık`;
+  $('openpos').innerHTML=p.open.map(o=>`<tr><td><div class="tk">${avatar(o.symbol,o.mint)}<b>${esc(o.symbol)}</b></div></td><td class="mono mut">${tm(o.opened_ms)}</td><td class="n mono">${nf(o.size_sol,3)}</td><td class="n mono ${o.mult>=1?'up':'dn'}">${nf(o.mult,2)}x</td><td class="n mono ${o.unrealized_sol>=0?'up':'dn'}">${sol(o.unrealized_sol,4)}</td><td class="n mono">${nf(o.score,2)}</td><td class="n mono mut">${age((Date.now()-o.opened_ms)/1000)}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Açık pozisyon yok. Ajanlar "AL" dediğinde kağıt üstü pozisyon burada açılır.</td></tr>';
+  $('closedpos').innerHTML=closed.map(c=>{const r=c.realized_sol/c.size_sol;return `<tr><td><div class="tk">${avatar(c.symbol,c.mint)}<b>${esc(c.symbol)}</b></div></td><td class="mono mut">${dtm(c.opened_ms)}</td><td class="mono mut">${dtm(c.closed_ms)}</td><td class="n mono">${nf(c.size_sol,3)}</td><td class="n mono ${c.realized_sol>=0?'up':'dn'}">${sol(c.realized_sol,4)}</td><td class="n mono ${r>=0?'up':'dn'}">${pct(r)}</td><td class="mut">${esc(c.reason)}</td></tr>`}).join('')||'<tr><td colspan="7" class="mut">Henüz kapanan işlem yok.</td></tr>'}
+
+/* ---------- agents page ---------- */
+function renderAgentStats(ds){const st={};let buys=0,vetoed=0;
+  ds.forEach(d=>{if(d.buy)buys++;if(d.verdicts.some(a=>a.veto))vetoed++;d.verdicts.forEach(a=>{const x=st[a.agent]=st[a.agent]||{n:0,veto:0,sum:0,reasons:{}};x.n++;x.sum+=a.score;if(a.veto)x.veto++;a.reasons.forEach(r=>{const k=r.replace(/[\d.,]+/g,'#');x.reasons[k]=(x.reasons[k]||0)+1})})});
+  const cards=Object.keys(AG).map(k=>{const x=st[k]||{n:0,veto:0,sum:0,reasons:{}};const vr=x.n?x.veto/x.n:0,avg=x.n?x.sum/x.n:0;const top=Object.entries(x.reasons).sort((a,b)=>b[1]-a[1]).slice(0,2);
+    return `<div class="pane"><div class="pb"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:14px">${AG[k][0]}</b><span class="mono mut">${x.n} oy</span></div><div class="note" style="margin:2px 0 10px">${AG[k][1]}</div>
+    <div style="display:flex;gap:18px"><div><div class="note">Ort. skor</div><div class="mono" style="font-size:18px;font-weight:650">${avg.toFixed(2)}</div></div><div><div class="note">Veto oranı</div><div class="mono ${vr>.2?'dn':''}" style="font-size:18px;font-weight:650">${Math.round(vr*100)}%</div></div></div>
+    <div class="bar" style="width:100%;margin:10px 0 8px"><i style="width:${avg*100}%"></i></div>${top.map(([r,n])=>`<div class="note">› ${esc(r)} <span class="mono">(${n})</span></div>`).join('')}</div></div>`});
+  $('agstats').innerHTML=`<div class="pane"><div class="pb"><b style="font-size:14px">Karar ajanı</b><div class="note" style="margin:2px 0 10px">Tüm oyları birleştirir, son sözü söyler</div><div style="display:flex;gap:18px"><div><div class="note">Karar</div><div class="mono" style="font-size:18px;font-weight:650">${ds.length}</div></div><div><div class="note">AL</div><div class="mono up" style="font-size:18px;font-weight:650">${buys}</div></div><div><div class="note">Veto</div><div class="mono dn" style="font-size:18px;font-weight:650">${vetoed}</div></div></div><div class="note" style="margin-top:10px">Eşik ${ST?ST.settings.threshold:'—'} · alım oranı ${ds.length?pct(buys/ds.length).replace('+',''):'—'}</div></div></div>`+cards.join('');
+  $('declist').innerHTML=ds.slice(0,300).map(d=>{const vs=d.verdicts.filter(a=>a.veto);return `<tr><td class="mono mut">${dtm(d.t)}</td><td><b>${esc(d.symbol)}</b> <span class="mono mut" style="font-size:11px">${d.mint.slice(0,4)}…</span></td><td class="n mono">${age(d.age_s)}</td><td class="n mono">${nf(d.mcap_sol,1)}</td><td class="n mono">${d.score.toFixed(2)}</td><td>${vtag(d)}</td><td class="mut" style="white-space:normal">${vs.length?vs.map(a=>`<b style="color:var(--dn)">${agName(a.agent)}</b>: ${esc(a.reasons.join('; '))}`).join(' · '):''}</td></tr>`}).join('')||'<tr><td colspan="7" class="mut">Henüz karar yok.</td></tr>'}
+
+/* ---------- research ---------- */
+function renderResearch(r){const reps=r.reports;const L=reps[0];
+  $('rkpis').innerHTML=kpi('Rapor',reps.length,'günlük walk-forward')+kpi('Son taranan hipotez',L?nf(L.tested||0,0):'—',L?L.date+' · '+L.label:'')+kpi('Son test geçen',L?L.passed.length:'—','en yeni 24 saatte',L&&L.passed.length?'up':'')+
+    kpi('Son plasebo',L?L.placebo:'—','0 olmalı',L?(L.placebo?'dn':'up'):'')+kpi('Kalıcı kural',r.rules.length,'≥2 günde geçen',r.rules.length?'up':'')+kpi('Son eğitim',r.retrain.last?dtm(r.retrain.last*1000):'—',r.retrain.running?'şu an çalışıyor…':'her gece otomatik');
+  $('rt').disabled=r.retrain.running;$('rtnote').textContent=r.retrain.running?'eğitim çalışıyor…':'';
+  $('reps').innerHTML=reps.map(x=>`<div class="rule"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${esc(x.date)}</b><span class="tag no">${esc(x.label)}</span><span class="note">${nf(x.tokens||0,0)} token · ${nf(x.tested||0,0)} hipotez</span><span class="tag ${x.placebo?'veto':'buy'}">plasebo ${x.placebo}</span><span class="tag ${x.passed.length?'buy':'no'}">${x.passed.length} kural geçti</span></div>
+   ${x.passed.slice(0,4).map(f=>`<div class="note" style="margin-top:7px">T=${f.T}sn <code>${esc(f.rule)}</code> çıkış ${esc(f.exit)}<br>test ort <b class="${f.test.mean>0?'up':'dn'}">${pct(f.test.mean)}</b> (n=${f.test.n}) · hepsini al ${pct(f.test_baseline_all_tokens.mean)}</div>`).join('')}${x.passed.length>4?`<div class="note" style="margin-top:6px">+${x.passed.length-4} kural daha</div>`:''}</div>`).join('')||'<div class="empty" style="height:auto;padding:50px 20px"><div><b>Henüz rapor yok</b>İlk gece eğitiminden sonra burada görünür. "Şimdi eğit" ile hemen başlatabilirsin.</div></div>';
+  $('rules').innerHTML=r.rules.map(x=>`<div class="rule"><span class="tag buy">${esc(x.label)}</span> <code>${esc(x.rule)}</code><div class="note" style="margin-top:6px">${esc(x.exit||'')} ${x.days?'· '+x.days.length+' günde geçti':''}</div></div>`).join('')||'<div class="empty" style="height:auto;padding:50px 20px"><div><b>Henüz kalıcı kural yok</b>Bir kural en az iki farklı günde örneklem dışı testi geçince buraya eklenir. O zamana kadar ayar açıksa sistem alım yapmaz.</div></div>'}
+$('rt').onclick=async()=>{await fetch('/api/retrain',{method:'POST'});toast('Eğitim başladı; birkaç dakika sürebilir');tick(true)};
+
+/* ---------- logs / settings ---------- */
+function renderLogs(l){$('lognote').textContent=l.length+' kayıt';$('logs').innerHTML=l.map(x=>`<tr><td class="mut">${new Date(x.t).toLocaleString('tr-TR')}</td><td><span class="lv ${x.level}">${x.level==='error'?'HATA':'BİLGİ'}</span></td><td>${esc(x.msg)}</td></tr>`).join('')}
+const F1=[['decision_T','Karar anı (saniye)','number','Token kaç saniyelikken karar verilsin'],['threshold','Alım eşiği (0–1)','number','Ajan skorlarının ortalaması bunu geçmeli'],['require_strategy','Sadece doğrulanmış kural eşleşirse al','bool','Önerilen: Açık'],['bankroll_sol','Kağıt bakiye (SOL)','number'],['per_trade','İşlem başına bakiye oranı','number','0.02 = bakiyenin %2\'si'],['max_open','En fazla açık pozisyon','number'],['daily_loss_limit','Günlük zarar limiti (oran)','number','Aşılınca o gün alım durur'],['tp','Kâr al (çarpan)','number','2 = fiyat 2 katına çıkınca yarısını sat'],['sl','Zarar durdur (çarpan)','number','0.6 = %40 düşünce sat'],['trail','Takip eden stop (oran)','number','Zirveden bu kadar düşünce sat'],['max_minutes','En uzun tutma (dakika)','number']];
+const F2=[['pumpportal_api_key','PumpPortal API anahtarı','secret'],['solana_rpc','Özel Solana RPC adresi','secret'],['record_pumpfun','pump.fun kaydı','bool'],['record_launchpads','Diğer platformların kaydı','bool','Meteora, PumpSwap, LaunchLab, Bags …'],['retrain_hour','Gece eğitimi saati (0–23)','number']];
 let S={};
-function field([k,l,t]){if(t==='bool')return `<label class="f">${l}<select data-k="${k}"><option value="1" ${S[k]?'selected':''}>Açık</option><option value="0" ${!S[k]?'selected':''}>Kapalı</option></select></label>`;
- if(t==='secret')return `<label class="f">${l}<input type="password" data-k="${k}" placeholder="${S[k+'_set']?'kayıtlı (değiştirmek için yaz)':'boş'}"></label>`;
- return `<label class="f">${l}<input type="number" step="any" data-k="${k}" value="${esc(S[k])}"></label>`}
-async function loadSettings(){S=await J('/api/settings');$('f1').innerHTML=F1.map(field).join('');$('f2').innerHTML=F2.map(field).join('')}
+function field([k,l,t,h]){const help=h?`<small>${h}</small>`:'';if(t==='bool')return `<label class="f">${l}<select data-k="${k}"><option value="1" ${S[k]?'selected':''}>Açık</option><option value="0" ${!S[k]?'selected':''}>Kapalı</option></select>${help}</label>`;
+  if(t==='secret')return `<label class="f">${l}<input type="password" data-k="${k}" placeholder="${S[k+'_set']?'kayıtlı (değiştirmek için yaz)':'boş'}">${help}</label>`;
+  return `<label class="f">${l}<input type="number" step="any" data-k="${k}" value="${esc(S[k])}">${help}</label>`}
+async function loadSettings(){S=await J('/api/settings');$('f1').innerHTML=F1.map(field).join('');$('f2').innerHTML=F2.map(field).join('');if(ST)$('homenote').innerHTML='Veri klasörü: <code>'+esc(ST.home)+'</code>'}
 $('save').onclick=async()=>{const b={};document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;b[k]=el.tagName==='SELECT'?el.value==='1':(el.type==='number'?Number(el.value):el.value)});
- const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());$('savenote').textContent='Kaydedildi. '+(r.note||'');loadSettings()};
-$('rt').onclick=async()=>{await fetch('/api/retrain',{method:'POST'});refresh()};
-loadSettings();refresh();setInterval(refresh,3000);
+  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());$('savenote').textContent='Kaydedildi. '+(r.note||'');toast('Ayarlar kaydedildi');loadSettings()};
+
+/* ---------- loop ---------- */
+let busy=false,n=0,settingsLoaded=false;
+async function tick(force){if(busy&&!force)return;busy=true;n++;
+  try{ST=await J('/api/status');chips(ST);
+    if(page==='terminal'){const [tk]=await Promise.all([J('/api/tokens?limit=120')]);renderKpis(ST,null);renderFeed(tk);if(sel&&(force||n%2===0))await loadDetail()}
+    else if(page==='positions'){const p=await J('/api/positions');renderPositions(p)}
+    else if(page==='agents'){if(force||n%3===0)renderAgentStats(await J('/api/decisions?limit=300'))}
+    else if(page==='research'){if(force||n%5===0)renderResearch(await J('/api/research'))}
+    else if(page==='logs'){renderLogs(await J('/api/logs'))}
+    else if(page==='settings'&&(force||!settingsLoaded)){settingsLoaded=true;await loadSettings()}
+  }catch(e){console.error(e);$('chips').innerHTML='<span class="chip"><span class="dot bad"></span>Arka plan servisine ulaşılamıyor, yeniden deneniyor…</span>'}
+  busy=false}
+tick(true);setInterval(tick,2000);window.addEventListener('resize',()=>tick(true));
 </script>
 </body>
 </html>
