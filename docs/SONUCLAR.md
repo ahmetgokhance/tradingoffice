@@ -61,3 +61,18 @@ Kısacası ilk dakikalarda çok sayıda farklı cüzdan büyük alımlar yapıyo
    - Kârlı bir sinyal görülene kadar ücretsiz kaynaklarla devam etmeyi öneriyoruz: bilgisayardaki program ve bulut aynı anda veri topluyor.
 2. Bilgisayardaki programın 7/24 çalışması, ardından günlük walk-forward. Bir kural ancak en az 2 farklı günde testi geçerse kalıcı olur.
 3. Diğer platformların (Meteora, PumpSwap, LaunchLab, Bags) kaydı ~18:30 UTC'de biter ve aynı şekilde analiz edilecek.
+
+---
+
+# Diğer platformlar (Meteora, PumpSwap, LaunchLab, Bags …): ilk uzun kayıt
+
+- Toplanan havuz: **487**. Dağılım: meteora-damm-v2 169, pumpswap 163, meteora-dbc 93, raydium-launchlab 20, stonkfun 15, bags-fm 9, diğerleri 16.
+- **Testi geçen kural: 0.** Toplam ~24 milyon hipotez tarandı. Plasebo testleri de (2 tohum) 0 kural geçirdi.
+  - 120. ve 300. saniyede: ~12'şer milyon test.
+  - 60. saniye için veri yetmedi: GeckoTerminal yeni havuzları çoğunlukla 1–2 dakika gecikmeyle listeliyor.
+- **Hepsini al** stratejisinin sonucu:
+  - Ortanca işlem -%5.
+  - En iyi %2 çıkarılınca ortalama -%40 ile -%60 arası. Bu platformlarda likidite çok düşük, bu yüzden kayma ve çöküşler pump.fun'dan daha sert.
+  - Ham ortalamayı tek bir uç değer bozuyor: USD fiyat serisindeki bir hata, bir havuzda 17.000x gibi gerçek dışı bir sıçrama üretiyor. Bu yüzden ortalama yerine ortanca ve uç değerler atılmış ortalama raporlanıyor.
+
+**Sonuç:** İki kaynakta da ilk gün verisi, "körü körüne al" stratejisinin zarar ettiğini ve henüz güvenilir bir kâr kuralı olmadığını gösteriyor. Sistem ücretsiz kaynaklarla her gün veri biriktirip gece yeniden test edecek. Bir kural en az 2 farklı günde örneklem dışı testi geçmeden canlı kararlarda kullanılmayacak.
