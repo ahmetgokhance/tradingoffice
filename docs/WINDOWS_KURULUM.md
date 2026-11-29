@@ -5,7 +5,7 @@ Trade Office Lab kendi penceresi olan bir Windows programıdır. pump.fun ve di�
 > Gerçek para kullanılmaz ve cüzdan bağlanmaz. Canlı işlem ayrı bir adımdır; ancak senin açık onayınla ve kurallar birkaç gün boyunca örneklem dışı testleri geçtikten sonra eklenir.
 
 ## Kurulum
-1. İndir: https://github.com/5r4y5gb8f2-ui/tradingoffice/releases/download/windows-latest/TradeOfficeLab-Setup.exe
+1. İndir: https://github.com/ahmetgokhance/tradingoffice/releases/download/windows-latest/TradeOfficeLab-Setup.exe
 2. Çalıştır. Windows "Bilgisayarınız korundu" derse **Ek bilgi → Yine de çalıştır** (program imzasız olduğu için bu uyarı çıkar).
 3. Kurulumda önerilen iki seçeneği açık bırak: **Windows açılınca arka planda başlat** ve **Prizdeyken uykuya geçmesin**.
 
