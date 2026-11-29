@@ -55,9 +55,24 @@ Kısacası ilk dakikalarda çok sayıda farklı cüzdan büyük alımlar yapıyo
 İşlem sayısı anlamlı bir sonuç için çok düşük. 60. saniye kararı ücretsiz veri kaynağıyla gerçekte mümkün değil, çünkü ilk veri ~5. dakikada geliyor.
 
 ## Sonraki adım önerileri
-1. **Daha hızlı veri kaynağı.** En önemli adım bu.
-   - PumpPortal anahtarı içine ~0,02 SOL konunca tüm tokenlerin işlemlerini canlı verir; 6 saatte 445 yerine günde ~9.000 tokenin tamamı toplanır.
-   - Alternatif olarak ücretsiz bir Helius RPC anahtarı kullanılabilir.
-   - Anahtar, programın Ayarlar ekranına girilir. Bu bir alım-satım işlemi değildir ve cüzdana erişim gerektirmez.
+1. **Daha hızlı veri kaynağı.** Ücretli seçenekler mevcut, ama maliyetli:
+   - PumpPortal işlem akışı kullanıma göre ücretlendiriliyor: her 10.000 işlem için 0,01 SOL. Bağlı cüzdanda en az 0,02 SOL bulunması gerekiyor.
+   - Tüm tokenleri 30 dakika boyunca izlemek günde ~0,5–0,7 SOL tutar (SOL ~130 $ iken ~65–90 $). Yalnızca ilk 2–5 dakikayı izlemek günde ~20–40 $ tutar.
+   - Kârlı bir sinyal görülene kadar ücretsiz kaynaklarla devam etmeyi öneriyoruz: bilgisayardaki program ve bulut aynı anda veri topluyor.
 2. Bilgisayardaki programın 7/24 çalışması, ardından günlük walk-forward. Bir kural ancak en az 2 farklı günde testi geçerse kalıcı olur.
 3. Diğer platformların (Meteora, PumpSwap, LaunchLab, Bags) kaydı ~18:30 UTC'de biter ve aynı şekilde analiz edilecek.
+
+---
+
+# Diğer platformlar (Meteora, PumpSwap, LaunchLab, Bags …): ilk uzun kayıt
+
+- Toplanan havuz: **487**. Dağılım: meteora-damm-v2 169, pumpswap 163, meteora-dbc 93, raydium-launchlab 20, stonkfun 15, bags-fm 9, diğerleri 16.
+- **Testi geçen kural: 0.** Toplam ~24 milyon hipotez tarandı. Plasebo testleri de (2 tohum) 0 kural geçirdi.
+  - 120. ve 300. saniyede: ~12'şer milyon test.
+  - 60. saniye için veri yetmedi: GeckoTerminal yeni havuzları çoğunlukla 1–2 dakika gecikmeyle listeliyor.
+- **Hepsini al** stratejisinin sonucu:
+  - Ortanca işlem -%5.
+  - En iyi %2 çıkarılınca ortalama -%40 ile -%60 arası. Bu platformlarda likidite çok düşük, bu yüzden kayma ve çöküşler pump.fun'dan daha sert.
+  - Ham ortalamayı tek bir uç değer bozuyor: USD fiyat serisindeki bir hata, bir havuzda 17.000x gibi gerçek dışı bir sıçrama üretiyor. Bu yüzden ortalama yerine ortanca ve uç değerler atılmış ortalama raporlanıyor.
+
+**Sonuç:** İki kaynakta da ilk gün verisi, "körü körüne al" stratejisinin zarar ettiğini ve henüz güvenilir bir kâr kuralı olmadığını gösteriyor. Sistem ücretsiz kaynaklarla her gün veri biriktirip gece yeniden test edecek. Bir kural en az 2 farklı günde örneklem dışı testi geçmeden canlı kararlarda kullanılmayacak.
